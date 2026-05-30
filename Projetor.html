@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>GeoLab Pro | Terraplenagem, Aterro, CBR e Classificação de Solos</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #eef2f5;
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            padding: 1.8rem 1.5rem;
+            color: #1a2c3e;
+        }
+
+        .lab-container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .lab-header {
+            background: #ffffff;
+            border-radius: 1.5rem;
+            padding: 1.4rem 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+            border: 1px solid #e2e9f0;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .title-section h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #1f5e6e, #2c3e50);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+        .title-section p {
+            font-size: 0.85rem;
+            color: #5a6f7e;
+        }
+        .badge-pro {
+            background: #eef2fc;
+            padding: 0.4rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: #1f6e7c;
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+            gap: 1.8rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: #ffffff;
+            border-radius: 1.5rem;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.03);
+            transition: 0.2s;
+            border: 1px solid #e6edf4;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        .card:hover {
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.08);
+        }
+        .card-header {
+            padding: 1.2rem 1.5rem 0.6rem;
+            border-bottom: 2px solid #f0f4f9;
+        }
+        .card-header h2 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #1e3b4a;
+        }
+        .card-header p {
+            font-size: 0.7rem;
+            color: #6f8a9a;
+            margin-top: 4px;
+        }
+        .card-body {
+            padding: 1.2rem 1.5rem 1.5rem;
+            flex: 1;
+        }
+
+        .input-row {
+            margin-bottom: 1rem;
+        }
+        .input-row label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 500;
+            font-size: 0.8rem;
+            color: #2c4b60;
+            margin-bottom: 0.3rem;
+        }
+        input, select {
+            width: 100%;
+            padding: 0.65rem 1rem;
+            border-radius: 1rem;
+            border: 1px solid #cfdfea;
+            background: #fdfdfd;
+            font-size: 0.9rem;
+            transition: 0.2s;
+        }
+        input:focus {
+            border-color: #2c7a8c;
+            box-shadow: 0 0 0 3px rgba(44, 122, 140, 0.1);
+            outline: none;
+        }
+        .double-buttons {
+            display: flex;
+            gap: 12px;
+            margin: 1rem 0 0.8rem;
+            flex-wrap: wrap;
+        }
+        button {
+            border: none;
+            padding: 0.55rem 1.2rem;
+            border-radius: 2rem;
+            font-weight: 600;
+            font-size: 0.8rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #f0f4f9;
+            color: #2c5a6e;
+        }
+        button.primary {
+            background: #1f6e7c;
+            color: white;
+        }
+        button.primary:hover {
+            background: #155a66;
+        }
+        button.secondary {
+            background: #e9edf2;
+            color: #3a6375;
+        }
+        .result-box {
+            background: #f8fafd;
+            padding: 1rem;
+            border-radius: 1.2rem;
+            margin-top: 1rem;
+            border-left: 4px solid #2c7a8c;
+        }
+        .result-line {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.4rem;
+            font-size: 0.85rem;
+        }
+        .result-line .value {
+            font-weight: 700;
+            color: #1a4b5c;
+        }
+        .table-mini {
+            width: 100%;
+            font-size: 0.75rem;
+            border-collapse: collapse;
+            margin-top: 0.5rem;
+        }
+        .table-mini td, .table-mini th {
+            border: 1px solid #dce5ec;
+            padding: 0.4rem;
+            text-align: center;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 0.2rem 0.6rem;
+            border-radius: 2rem;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+        .status-ok { background: #dcfce7; color: #15803d; }
+        .status-warning { background: #fff3e3; color: #b45309; }
+        .status-fail { background: #ffe4e2; color: #b91c1c; }
+        .toolbar {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-bottom: 1.2rem;
+            flex-wrap: wrap;
+        }
+        footer {
+            text-align: center;
+            font-size: 0.7rem;
+            color: #618a9b;
+            border-top: 1px solid #dce6ef;
+            padding-top: 1.5rem;
+            margin-top: 1rem;
+        }
+        @media (max-width: 780px) {
+            body { padding: 1rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="lab-container">
+    <div class="lab-header">
+        <div class="title-section">
+            <h1>🛣️ GeoLab Pro | Controle de Solos</h1>
+            <p>Ensaios de compactação, granulometria, CBR, classificação HRB (AASHTO) e aterro</p>
+        </div>
+        <div class="badge-pro">⚙️ DNIT / ABNT</div>
+    </div>
+
+    <div class="toolbar">
+        <button id="resetAllPro" class="secondary">🗑️ Limpar todos os campos</button>
+    </div>
+
+    <div class="cards-grid">
+        <!-- CARD 1: UMIDADE (original) -->
+        <div class="card">
+            <div class="card-header"><h2>💧 1. Teor de umidade</h2><p>NBR 6457</p></div>
+            <div class="card-body">
+                <div class="input-row"><label>📦 Cápsula + solo úmido (g)</label><input type="number" id="wetTare" placeholder="185.40" step="any"></div>
+                <div class="input-row"><label>🏺 Cápsula + solo seco (g)</label><input type="number" id="dryTare" placeholder="162.30" step="any"></div>
+                <div class="input-row"><label>⚖️ Massa da cápsula (g)</label><input type="number" id="tare" placeholder="45.20" step="any"></div>
+                <div class="double-buttons"><button id="calcMoistureBtn" class="primary">Calcular</button><button id="resetMoistureBtn" class="secondary">Limpar</button></div>
+                <div class="result-box"><div class="result-line"><span>🌊 Umidade (w):</span><span class="value" id="moistureValue">--- %</span></div></div>
+            </div>
+        </div>
+
+        <!-- CARD 2: DENSIDADE (original melhorado) -->
+        <div class="card">
+            <div class="card-header"><h2>⚖️ 2. Densidade aparente</h2><p>ρn e ρd</p></div>
+            <div class="card-body">
+                <div class="input-row"><label>🧱 Massa solo úmido (g)</label><input type="number" id="massWet" placeholder="1250" step="any"></div>
+                <div class="input-row"><label>📏 Volume (cm³)</label><input type="number" id="volume" placeholder="620" step="any"></div>
+                <div class="input-row"><label>💧 Umidade w (%)</label><input type="number" id="moistureInput" placeholder="14.2" step="any"></div>
+                <div class="double-buttons"><button id="calcDensityBtn" class="primary">Calcular</button><button id="resetDensityBtn" class="secondary">Limpar</button></div>
+                <div class="result-box"><div class="result-line"><span>🏔️ ρn:</span><span class="value" id="rhoWetVal">--- g/cm³</span></div><div class="result-line"><span>🏜️ ρd:</span><span class="value" id="rhoDryVal">--- g/cm³</span></div></div>
+            </div>
+        </div>
+
+        <!-- CARD 3: COMPACTAÇÃO (PROCTOR) - DETERMINA MAX e Wot -->
+        <div class="card">
+            <div class="card-header"><h2>🏗️ 3. Compactação (Proctor)</h2><p>Determina ρd máx e umidade ótima</p></div>
+            <div class="card-body">
+                <div id="proctorPoints">
+                    <div class="input-row"><label>Ponto 1: Umidade (%) , Densidade úmida (g/cm³)</label><input type="number" id="w1" placeholder="10.2" step="any" style="width:48%; display:inline-block; margin-right:4%"><input type="number" id="rhoW1" placeholder="1.85" step="any" style="width:48%"></div>
+                    <div class="input-row"><label>Ponto 2: Umidade (%) , Densidade úmida (g/cm³)</label><input type="number" id="w2" placeholder="12.5" step="any" style="width:48%; margin-right:4%"><input type="number" id="rhoW2" placeholder="1.92" step="any" style="width:48%"></div>
+                    <div class="input-row"><label>Ponto 3: Umidade (%) , Densidade úmida (g/cm³)</label><input type="number" id="w3" placeholder="14.8" step="any" style="width:48%; margin-right:4%"><input type="number" id="rhoW3" placeholder="1.95" step="any" style="width:48%"></div>
+                    <div class="input-row"><label>Ponto 4: Umidade (%) , Densidade úmida (g/cm³)</label><input type="number" id="w4" placeholder="17.1" step="any" style="width:48%; margin-right:4%"><input type="number" id="rhoW4" placeholder="1.90" step="any" style="width:48%"></div>
+                </div>
+                <div class="double-buttons"><button id="calcProctorBtn" class="primary">📈 Calcular ρd max & w ot</button><button id="resetProctorBtn" class="secondary">Limpar Proctor</button></div>
+                <div class="result-box">
+                    <div class="result-line"><span>📊 Densidade seca máxima:</span><span class="value" id="rhoMax">--- g/cm³</span></div>
+                    <div class="result-line"><span>💧 Umidade ótima:</span><span class="value" id="wOpt">--- %</span></div>
+                    <div id="proctorDetails" style="font-size:0.7rem; color:#2b5f74;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CARD 4: GRANULOMETRIA (PENEIRAS) -->
+        <div class="card">
+            <div class="card-header"><h2>📏 4. Granulometria por peneira</h2><p>% retida e % passante</p></div>
+            <div class="card-body">
+                <div class="input-row"><label>Massa total seca (g)</label><input type="number" id="totalMass" placeholder="1000" step="any"></div>
+                <div class="input-row"><label>#4 (4,75mm) retida (g)</label><input type="number" id="ret4" placeholder="120" step="any"></div>
+                <div class="input-row"><label>#10 (2,0mm) retida (g)</label><input type="number" id="ret10" placeholder="180" step="any"></div>
+                <div class="input-row"><label>#40 (0,425mm) retida (g)</label><input type="number" id="ret40" placeholder="220" step="any"></div>
+                <div class="input-row"><label>#200 (0,075mm) retida (g)</label><input type="number" id="ret200" placeholder="150" step="any"></div>
+                <div class="input-row"><label>Fundo (g)</label><input type="number" id="fundo" placeholder="330" step="any"></div>
+                <div class="double-buttons"><button id="calcGranulometria" class="primary">📊 Calcular granulometria</button><button id="resetGranulometria" class="secondary">Limpar</button></div>
+                <div class="result-box" id="granulometriaResult">
+                    <div class="result-line"><span>🔹 % passante #10:</span><span class="value" id="pass10">---</span></div>
+                    <div class="result-line"><span>🔹 % passante #40:</span><span class="value" id="pass40">---</span></div>
+                    <div class="result-line"><span>🔹 % passante #200:</span><span class="value" id="pass200">---</span></div>
+                    <div id="granulometriaDetalhe" style="font-size:0.7rem; margin-top:5px;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CARD 5: ÍNDICE DE SUPORTE CALIFÓRNIA (CBR) -->
+        <div class="card">
+            <div class="card-header"><h2>📈 5. CBR (Laboratório)</h2><p>Suporte califórnia - penetração</p></div>
+            <div class="card-body">
+                <div class="input-row"><label>Carga para penetração 0,1" (lbf)</label><input type="number" id="carga01" placeholder="2800" step="any"></div>
+                <div class="input-row"><label>Carga para penetração 0,2" (lbf)</label><input type="number" id="carga02" placeholder="4200" step="any"></div>
+                <div class="double-buttons"><button id="calcCBR" class="primary">🔧 Calcular CBR</button><button id="resetCBR" class="secondary">Limpar</button></div>
+                <div class="result-box">
+                    <div class="result-line"><span>CBR (0.1"):</span><span class="value" id="cbr01Val">--- %</span></div>
+                    <div class="result-line"><span>CBR (0.2"):</span><span class="value" id="cbr02Val">--- %</span></div>
+                    <div class="result-line"><span>✅ CBR adotado:</span><span class="value" id="cbrFinal">--- %</span></div>
+                    <div id="cbrObs" style="font-size:0.7rem;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CARD 6: CLASSIFICAÇÃO HRB (AASHTO) -->
+        <div class="card">
+            <div class="card-header"><h2>📋 6. Classificação HRB</h2><p>AASHTO M145</p></div>
+            <div class="card-body">
+                <div class="input-row"><label>% passante #10 (do ensaio granulométrico)</label><input type="number" id="classPass10" placeholder="65" step="any"></div>
+                <div class="input-row"><label>% passante #40</label><input type="number" id="classPass40" placeholder="48" step="any"></div>
+                <div class="input-row"><label>% passante #200</label><input type="number" id="classPass200" placeholder="22" step="any"></div>
+                <div class="input-row"><label>Limite de Liquidez (LL)</label><input type="number" id="classLL" placeholder="32" step="any"></div>
+                <div class="input-row"><label>Índice de Plasticidade (IP)</label><input type="number" id="classIP" placeholder="12" step="any"></div>
+                <div class="double-buttons"><button id="calcHRB" class="primary">🧪 Classificar HRB</button><button id="resetHRB" class="secondary">Limpar</button></div>
+                <div class="result-box">
+                    <div class="result-line"><span>🏷️ Classificação AASHTO:</span><span class="value" id="hrbClass">---</span></div>
+                    <div class="result-line"><span>📝 Índice de grupo (IG):</span><span class="value" id="igValue">---</span></div>
+                    <div id="hrbDesc" style="font-size:0.7rem;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CARD 7: GRAU DE COMPACTAÇÃO (aterro) -->
+        <div class="card">
+            <div class="card-header"><h2>✅ 7. Compactação de campo</h2><p>GC = (ρd campo / ρd max Proctor)×100</p></div>
+            <div class="card-body">
+                <div class="input-row"><label>📌 Densidade seca de campo (g/cm³)</label><input type="number" id="fieldDryDensity" placeholder="1.82" step="any"></div>
+                <div class="input-row"><label>📊 Densidade máxima seca (Proctor - g/cm³)</label><input type="number" id="proctorDensity" placeholder="1.92" step="any"></div>
+                <div class="double-buttons"><button id="calcGCBtn" class="primary">Calcular GC</button><button id="resetGCBtn" class="secondary">Limpar</button></div>
+                <div class="result-box">
+                    <div class="result-line"><span>Grau de compactação:</span><span class="value" id="gcValue">--- %</span></div>
+                    <div class="result-line"><span>Status:</span><span class="value" id="statusCompac">---</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <footer>🧪 Normas DNIT/ABNT. Para Proctor, insira até 4 pares (w%, ρúmida). O ajuste polinomial fornece ρdmax e wót. CBR adota o maior entre 0.1" e 0.2". Classificação HRB conforme AASHTO.</footer>
+</div>
+
+<script>
+    // helpers
+    function getFloat(id) { let v = document.getElementById(id).value.trim(); return v===""?NaN:parseFloat(v); }
+    function setText(id, text) { let el=document.getElementById(id); if(el) el.innerText=text; }
+
+    // Umidade
+    function calcUmidade(){
+        let wet=getFloat("wetTare"), dry=getFloat("dryTare"), tare=getFloat("tare");
+        if(isNaN(wet)||isNaN(dry)||isNaN(tare)) { setText("moistureValue","Erro"); return; }
+        let water=wet-dry, drySoil=dry-tare;
+        if(drySoil<=0){ setText("moistureValue","Inválido"); return; }
+        setText("moistureValue", ((water/drySoil)*100).toFixed(2)+" %");
+    }
+    function resetUmidade(){ ["wetTare","dryTare","tare"].forEach(id=>document.getElementById(id).value=""); setText("moistureValue","--- %");}
+
+    // Densidade
+    function calcDensidade(){
+        let m=getFloat("massWet"), vol=getFloat("volume"), w=getFloat("moistureInput");
+        if(isNaN(m)||isNaN(vol)||isNaN(w)){ setText("rhoWetVal","Erro"); setText("rhoDryVal","---"); return; }
+        if(vol<=0) return;
+        let rhoWet=m/vol, rhoDry=rhoWet/(1+w/100);
+        setText("rhoWetVal", rhoWet.toFixed(3)+" g/cm³");
+        setText("rhoDryVal", rhoDry>0?rhoDry.toFixed(3)+" g/cm³":"0.000");
+    }
+    function resetDensidade(){ ["massWet","volume","moistureInput"].forEach(id=>document.getElementById(id).value=""); setText("rhoWetVal","--- g/cm³"); setText("rhoDryVal","--- g/cm³");}
+
+    // PROCTOR - regressão quadrática
+    function calcularProctor(){
+        let pontos=[];
+        for(let i=1;i<=4;i++){
+            let w=getFloat(`w${i}`), rhow=getFloat(`rhoW${i}`);
+            if(!isNaN(w) && !isNaN(rhow) && rhow>0){
+                let rhod = rhow / (1 + w/100);
+                pontos.push({w, rhod});
+            }
+        }
+        if(pontos.length<3){ setText("rhoMax","Mínimo 3 pontos"); setText("wOpt","---"); document.getElementById("proctorDetails").innerHTML="Insira pelo menos 3 pontos com umidade e densidade úmida."; return; }
+        let n=pontos.length;
+        let sumW=0, sumRho=0, sumW2=0, sumW3=0, sumW4=0, sumWRho=0, sumW2Rho=0;
+        for(let p of pontos){
+            let w=p.w, r=p.rhod;
+            sumW+=w; sumRho+=r; sumW2+=w*w; sumW3+=w*w*w; sumW4+=w*w*w*w;
+            sumWRho+=w*r; sumW2Rho+=w*w*r;
+        }
+        let det = n*sumW2*sumW4 + sumW*sumW3*sumW2 + sumW2*sumW*sumW3 - (sumW2*sumW2*sumW2 + sumW*sumW*sumW4 + n*sumW3*sumW3);
+        if(Math.abs(det)<1e-9){ setText("rhoMax","Ajuste falhou"); setText("wOpt","---"); return; }
+        let a = (sumRho*(sumW2*sumW4 - sumW3*sumW3) + sumW*(sumW3*sumWRho - sumW2*sumW2Rho) + sumW2*(sumW2*sumW2Rho - sumW3*sumWRho)) / det;
+        let b = (n*(sumW3*sumWRho - sumW2*sumW2Rho) + sumRho*(sumW*sumW4 - sumW2*sumW3) + sumW2*(sumW2*sumW2Rho - sumW3*sumWRho)) / det;
+        let c = (n*(sumW2*sumW2Rho - sumW3*sumWRho) + sumW*(sumW3*sumWRho - sumW2*sumW2Rho) + sumRho*(sumW2*sumW2 - sumW*sumW3)) / det;
+        let wOtimo = -b/(2*c);
+        let rhoMaximo = a + b*wOtimo + c*wOtimo*wOtimo;
+        if(rhoMaximo<=0 || isNaN(rhoMaximo)){ setText("rhoMax","Erro ajuste"); return; }
+        setText("rhoMax", rhoMaximo.toFixed(3)+" g/cm³");
+        setText("wOpt", wOtimo.toFixed(2)+" %");
+        document.getElementById("proctorDetails").innerHTML=`✅ Ajuste polinomial (${pontos.length} pontos).`;
+    }
+    function resetProctor(){ for(let i=1;i<=4;i++){ document.getElementById(`w${i}`).value=""; document.getElementById(`rhoW${i}`).value=""; } setText("rhoMax","--- g/cm³"); setText("wOpt","--- %"); document.getElementById("proctorDetails").innerHTML="";}
+
+    // GRANULOMETRIA
+    function calcGranulometria(){
+        let total=getFloat("totalMass");
+        let r4=getFloat("ret4"), r10=getFloat("ret10"), r40=getFloat("ret40"), r200=getFloat("ret200"), fundo=getFloat("fundo");
+        if(isNaN(total)||total<=0){ setText("pass10","Erro"); return; }
+        let somaRetidas = (isNaN(r4)?0:r4)+(isNaN(r10)?0:r10)+(isNaN(r40)?0:r40)+(isNaN(r200)?0:r200)+(isNaN(fundo)?0:fundo);
+        if(Math.abs(somaRetidas-total)>total*0.02) document.getElementById("granulometriaDetalhe").innerHTML="⚠️ Soma das retidas difere da massa total.";
+        else document.getElementById("granulometriaDetalhe").innerHTML="✔️ Balanço aceitável.";
+        let acumulado=0;
+        let p10=0, p40=0, p200=0;
+        let peneiras=[{ret:r10, nome:"#10"},{ret:r40, nome:"#40"},{ret:r200, nome:"#200"}];
+        let ac=0;
+        let calcPass=(ret)=> { ac+= (isNaN(ret)?0:ret); return ((total-ac)/total)*100; };
+        ac=0; ac+= (isNaN(r4)?0:r4); p10=calcPass(r10);
+        ac+= (isNaN(r10)?0:r10); p40=calcPass(r40);
+        ac+= (isNaN(r40)?0:r40); p200=calcPass(r200);
+        setText("pass10", p10.toFixed(1)+" %");
+        setText("pass40", p40.toFixed(1)+" %");
+        setText("pass200", p200.toFixed(1)+" %");
+    }
+    function resetGranulometria(){ ["totalMass","ret4","ret10","ret40","ret200","fundo"].forEach(id=>document.getElementById(id).value=""); setText("pass10","---"); setText("pass40","---"); setText("pass200","---"); document.getElementById("granulometriaDetalhe").innerHTML="";}
+
+    // CBR
+    function calcCBR(){
+        let c01=getFloat("carga01"), c02=getFloat("carga02");
+        if(isNaN(c01) && isNaN(c02)){ setText("cbr01Val","Erro"); return; }
+        let cbr1 = !isNaN(c01)? (c01/3000)*100 : 0;
+        let cbr2 = !isNaN(c02)? (c02/4500)*100 : 0;
+        setText("cbr01Val", cbr1.toFixed(1)+" %");
+        setText("cbr02Val", cbr2.toFixed(1)+" %");
+        let final = Math.max(cbr1,cbr2);
+        setText("cbrFinal", final.toFixed(1)+" %");
+        document.getElementById("cbrObs").innerHTML="CBR adotado = maior valor (0.1\" ou 0.2\") | Padrão: 3000 lbf (0.1\") e 4500 lbf (0.2\")";
+    }
+    function resetCBR(){ document.getElementById("carga01").value=""; document.getElementById("carga02").value=""; setText("cbr01Val","--- %"); setText("cbr02Val","--- %"); setText("cbrFinal","--- %"); document.getElementById("cbrObs").innerHTML="";}
+
+    // HRB Classificação AASHTO
+    function calcHRB(){
+        let p10=getFloat("classPass10"), p40=getFloat("classPass40"), p200=getFloat("classPass200");
+        let ll=getFloat("classLL"), ip=getFloat("classIP");
+        if(isNaN(p10)||isNaN(p40)||isNaN(p200)){ setText("hrbClass","Preencha %pass"); return; }
+        let classificacao="", IG=0;
+        if(p200<=35){
+            if(p10<=50 && p40<=30 && p200<=15) classificacao="A-1-a";
+            else if(p10>50 && p40<=25 && p200<=15) classificacao="A-1-b";
+            else if(p200<=10) classificacao="A-3";
+            else if(p200>10 && p200<=35){
+                if(!isNaN(ll)&&!isNaN(ip)){
+                    if(ll<=40 && ip<=10) classificacao="A-2-4";
+                    else if(ll<=40 && ip>10) classificacao="A-2-5";
+                    else if(ll>40 && ip<=10) classificacao="A-2-6";
+                    else classificacao="A-2-7";
+                } else classificacao="A-2 (falta LL/IP)";
+            } else classificacao="Verifique p200>35";
+        } else {
+            if(!isNaN(ll)&&!isNaN(ip)){
+                if(ll<40) classificacao="A-4";
+                else if(ll>=40 && ip<=10) classificacao="A-5";
+                else if(ll<40 && ip>10) classificacao="A-6";
+                else classificacao="A-7-5 ou A-7-6";
+            } else classificacao="Necessita LL e IP";
+        }
+        if(!isNaN(ll) && !isNaN(ip) && p200>=35){
+            let F = p200;
+            IG = (F-35)*0.2 + 0.05*(ll-40) + 0.01*(F-15)*(ip-10);
+            if(classificacao.includes("A-6") || classificacao.includes("A-7")) IG = (F-35)*0.2 + 0.01*(F-15)*(ip-10) + 0.05*(ll-40);
+            IG = Math.max(0, Math.round(IG));
+            if(classificacao.includes("A-4") || classificacao.includes("A-5")) IG = (F-35)*0.2 + 0.05*(ll-40);
+            IG = Math.max(0, Math.round(IG));
+        }
+        setText("hrbClass", classificacao);
+        setText("igValue", IG>0?IG+" (IG)":"0");
+        document.getElementById("hrbDesc").innerHTML=`Classificação AASHTO: ${classificacao} | Índice de grupo ${IG}`;
+    }
+    function resetHRB(){ ["classPass10","classPass40","classPass200","classLL","classIP"].forEach(id=>document.getElementById(id).value=""); setText("hrbClass","---"); setText("igValue","---"); document.getElementById("hrbDesc").innerHTML="";}
+
+    // Grau compactação
+    function calcGC(){
+        let campo=getFloat("fieldDryDensity"), proctor=getFloat("proctorDensity");
+        if(isNaN(campo)||isNaN(proctor)||proctor<=0){ setText("gcValue","Erro"); return; }
+        let gc=(campo/proctor)*100;
+        setText("gcValue", gc.toFixed(2)+" %");
+        let statusHtml="";
+        if(gc>=100) statusHtml="<span class='status-badge status-ok'>Ótimo (≥100%)</span>";
+        else if(gc>=95) statusHtml="<span class='status-badge status-ok'>Adequado (≥95%)</span>";
+        else if(gc>=90) statusHtml="<span class='status-badge status-warning'>Atenção (90-95%)</span>";
+        else statusHtml="<span class='status-badge status-fail'>Insatisfatório</span>";
+        document.getElementById("statusCompac").innerHTML=statusHtml;
+    }
+    function resetGC(){ document.getElementById("fieldDryDensity").value=""; document.getElementById("proctorDensity").value=""; setText("gcValue","--- %"); document.getElementById("statusCompac").innerHTML="---";}
+
+    // Reset global
+    function resetAll(){
+        resetUmidade(); resetDensidade(); resetProctor(); resetGranulometria(); resetCBR(); resetHRB(); resetGC();
+        document.getElementById("moistureInput").value="";
+        showToast("Todos os campos foram reiniciados.");
+    }
+    function showToast(msg){
+        let t=document.createElement("div"); t.innerText=msg; t.style.position="fixed"; t.style.bottom="20px"; t.style.left="50%"; t.style.transform="translateX(-50%)"; t.style.backgroundColor="#1e3b4a"; t.style.color="white"; t.style.padding="0.5rem 1rem"; t.style.borderRadius="2rem"; t.style.fontSize="0.8rem"; t.style.zIndex="999"; document.body.appendChild(t); setTimeout(()=>t.remove(),2000);
+    }
+
+    // eventos
+    document.getElementById("calcMoistureBtn").onclick=calcUmidade; document.getElementById("resetMoistureBtn").onclick=resetUmidade;
+    document.getElementById("calcDensityBtn").onclick=calcDensidade; document.getElementById("resetDensityBtn").onclick=resetDensidade;
+    document.getElementById("calcProctorBtn").onclick=calcularProctor; document.getElementById("resetProctorBtn").onclick=resetProctor;
+    document.getElementById("calcGranulometria").onclick=calcGranulometria; document.getElementById("resetGranulometria").onclick=resetGranulometria;
+    document.getElementById("calcCBR").onclick=calcCBR; document.getElementById("resetCBR").onclick=resetCBR;
+    document.getElementById("calcHRB").onclick=calcHRB; document.getElementById("resetHRB").onclick=resetHRB;
+    document.getElementById("calcGCBtn").onclick=calcGC; document.getElementById("resetGCBtn").onclick=resetGC;
+    document.getElementById("resetAllPro").onclick=resetAll;
+
+    // placeholders
+    const placeholders = {wetTare:"185.4",dryTare:"162.3",tare:"45.2",massWet:"1250",volume:"620",moistureInput:"14.2",fieldDryDensity:"1.82",proctorDensity:"1.92"};
+    for(let [id,pl] of Object.entries(placeholders)) if(document.getElementById(id) && !document.getElementById(id).value) document.getElementById(id).placeholder=pl;
+</script>
+</body>
+</html>
